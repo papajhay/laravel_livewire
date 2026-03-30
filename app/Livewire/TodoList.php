@@ -2,97 +2,169 @@
 
 namespace App\Livewire;
 
+use App\Models\Todo;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
 use Livewire\Attributes\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
+use Livewire\Attributes\Validate;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
+use Livewire\Attributes\Renderless;
+use Livewire\Attributes\Session;
 
 #[Layout('components.layouts.app')]
+#[Title('Ma Todo List')]
 class TodoList extends Component
 {
-    public array $todos = [];
 
-    #[Rule('required|string|min:2|max:150')]
+    #[Validate('required|min:5')]
     public string $newTodo = '';
 
     #[Url]
+    #[Session]
     public string $search = '';
 
+    #[Url]
+    #[Session]
+    public string $filter = 'all';
+
     // Pour l'édition : on garde juste l'index en cours d'édition
-    public ?int $editingIndex = null;
+    #[Locked]
+    public ?int $editingId = null;
 
     #[Rule('required|string|min:2|max:150')]
     public string $editingTitle = '';
 
     #[Computed]
-    public function totalTodos(): int
+    public function totalTodos()
     {
-        return count($this->todos);
+        return Todo::count();
+    }
+
+     // Récupère tous les todos depuis la DB
+    #[Computed]
+    public function todos()
+    {
+        $query = Todo::query();
+
+        // Recherche
+        if ($this->search !== '') {
+            $query->where('title', 'like', '%' . $this->search . '%');
+        }
+
+        // Filtre
+        //if ($this->filter === 'active') {
+        //    $query->where('done', false);
+        //} elseif ($this->filter === 'completed') {
+        //    $query->where('done', true);
+        //}
+
+        return $query->latest()->get();
     }
 
     public function addTodo()
     {
         $this->validateOnly('newTodo');
 
-        $this->todos[] = [
+        Todo::create([
             'title' => trim($this->newTodo),
             'done'  => false,
-        ];
+        ]);
 
         $this->newTodo = '';
 
          //  Reset search pour afficher le nouveau Todo
         $this->search = '';
+
+        $this->dispatch('todo-created');
     }
 
-    public function toggleTodo($index)
+    #[Renderless]
+    public function toggleTodo($id)
     {
-        if (isset($this->todos[$index])) {
-            $this->todos[$index]['done'] = !$this->todos[$index]['done'];
+        $todo = Todo::find($id);
+        if ($todo) {
+            $todo->done = !$todo->done;
+            $todo->save();
         }
     }
 
-    public function removeTodo($index)
+    public function removeTodo($id)
     {
-        if (isset($this->todos[$index])) {
-            unset($this->todos[$index]);
-            $this->todos = array_values($this->todos);
+        //$todo = Todo::find($id);
+        //if ($todo) {
+        //    $todo->delete();
+        //}
+        Todo::destroy($id);
+        $this->dispatch('todo-deleted');
+    }
+
+    public function startEdit($id)
+    {
+        $todo = Todo::find($id);
+        if ($todo) {
+            $this->editingId = $todo->id;
+            $this->editingTitle = $todo->title;
         }
     }
 
-    public function startEdit($index)
-    {
-        $this->editingIndex = $index;
-        $this->editingTitle = $this->todos[$index]['title'];
-    }
-
-    public function saveEdit($index)
+    public function saveEdit($id)
     {
         $this->validateOnly('editingTitle');
 
-        if (isset($this->todos[$index])) {
-            $this->todos[$index]['title'] = trim($this->editingTitle);
+         if ($this->editingId) {
+            $todo = Todo::find($this->editingId);
+            if ($todo) {
+                $todo->title = trim($this->editingTitle);
+                $todo->save();
+            }
         }
 
         $this->cancelEdit();
+        $this->dispatch('todo-updated');
     }
 
     public function cancelEdit()
     {
-        $this->editingIndex = null;
+        $this->editingId = null;
         $this->editingTitle = '';
     }
 
-    #[Computed]
-    public function filteredTodos()
+    public function resetFilters()
     {
-        if ($this->search === '') {
-            return $this->todos; 
-        }
-
-        return collect($this->todos)
-            ->filter(fn($todo) => str_contains(strtolower($todo['title']), strtolower($this->search)))
-            ->values();
+        $this->search = '';
+        $this->filter = 'all';
     }
+
+    // Écoute les événements venant d'autres composants
+    #[On('todo-created')]
+    #[On('todo-deleted')]
+    #[On('todo-updated')]
+    public function refreshList()
+    {
+        // Les computed properties seront recalculées automatiquement
+    }
+
+    #[Computed]
+    public function remaining()
+    {
+        return Todo::where('done', false)->count();
+    }
+
+    #[Computed]
+    public function completedCount()
+    {
+        return Todo::where('done', true)->count();
+    }
+    
+
+    #[Title('Create Post')]
+    public function render()
+    {
+        return view('livewire.todo-list');
+    }
+    
 }

@@ -2,21 +2,32 @@
     
     <h2 class="mb-3 text-center">Ma Todo List avec Livewire</h2>
 
-      <h1 class="text-muted">
-             Total: {{ $this->totalTodos }}
-      </h1>
+    <!-- Statistiques -->
+    <div class="row mb-3 text-center">
+        <div class="col">
+            <h1 class="text-muted fs-5">
+                Total : <strong>{{ $this->totalTodos }}</strong> |
+                Restantes : <strong class="text-danger">{{ $this->remaining }}</strong> |
+                Terminées : <strong class="text-success">{{ $this->completedCount }}</strong>
+            </h1>
+        </div>
+    </div>
 
-    <!-- Search -->
-    <input
-        type="text"
-        class="form-control mb-3"
-        placeholder="Rechercher..."
-        wire:model.live.debounce.300ms="search"
-    >
+   <!-- Search + Filter -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <input
+                type="text"
+                class="form-control"
+                placeholder="Rechercher une tâche..."
+                wire:model.live.debounce.300ms="search"
+            >
+        </div>
+    </div>
     
     <!--  Liste -->
     <ul class="list-group mb-5">
-           @forelse ($this->filteredTodos as $index => $todo)
+           @forelse ($this->todos as $todo)
             <li class="list-group-item d-flex justify-content-between align-items-center py-3">
                 
                 <div class="d-flex align-items-center flex-grow-1">
@@ -25,11 +36,11 @@
                     <input
                         class="form-check-input me-3"
                         type="checkbox"
-                        {{ $todo['done'] ? 'checked' : '' }}
-                        wire:click="toggleTodo({{ $index }})"
+                        {{ $todo->done ? 'checked' : '' }}
+                        wire:click="toggleTodo({{ $todo->id }})"
                     >
 
-                    @if ($editingIndex === $index)
+                    @if ($editingId === $todo->id)
 
                         <!--  EDIT -->
                         <div class="d-flex flex-grow-1 gap-2 align-items-center">
@@ -37,13 +48,13 @@
                                 type="text"
                                 class="form-control form-control-sm"
                                 wire:model.live.debounce.400ms="editingTitle"
-                                wire:keydown.enter="saveEdit({{ $index }})"
+                                wire:keydown.enter="saveEdit({{ $todo->id }})"
                                 autofocus
                             >
 
                             <button 
                                 class="btn btn-sm btn-success"
-                                wire:click="saveEdit({{ $index }})">
+                                wire:click="saveEdit({{ $todo->id }})">
                                Enregistrer
                             </button>
 
@@ -57,13 +68,13 @@
                     @else
 
                         <!--  VIEW -->
-                        <span class="flex-grow-1 {{ $todo['done'] ? 'text-decoration-line-through text-muted' : '' }}">
-                            {{ $todo['title'] }}
+                        <span class="flex-grow-1 {{ $todo->done ? 'text-decoration-line-through text-muted' : '' }}">
+                            {{ $todo->title }}
                         </span>
 
                         <button 
                             class="btn btn-sm btn-outline-primary ms-3"
-                            wire:click="startEdit({{ $index }})">
+                            wire:click="startEdit({{ $todo->id }})">
                                 Modifier
                         </button>
 
@@ -73,7 +84,7 @@
                 <!--  DELETE -->
                 <button 
                     class="btn btn-sm btn-danger ms-2"
-                    wire:click="removeTodo({{ $index }})">
+                    wire:click="removeTodo({{ $todo->id}})">
                     Supprimmer
                 </button>
 
@@ -98,7 +109,8 @@
         <button 
             class="btn btn-primary"
             wire:click="addTodo"
-            {{ trim($newTodo) === '' ? 'disabled' : '' }}>
+            {{ trim($newTodo) === '' ? 'disabled' : '' }}
+        >
             Ajouter
         </button>
     </div>
