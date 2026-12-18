@@ -14,6 +14,8 @@ class TodoItem extends Component
     #[Locked]
     public ?int $editingId = null;
 
+    public bool $showDeleteModal = false;
+
     #[Validate('required|string|min:5|max:150')]
     public string $editingTitle = '';
 
@@ -32,8 +34,19 @@ class TodoItem extends Component
         }
     }
 
-    public function removeTodo()
+    public function openDeleteModal(): void
     {
+        $this->showDeleteModal = true;
+    }
+
+    public function closeDeleteModal(): void
+    {
+        $this->showDeleteModal = false;
+    }
+
+    public function removeTodo(): void
+    {
+        $this->showDeleteModal = false;
         Todo::destroy($this->todoId);
         $this->dispatch('todo-deleted');
     }
