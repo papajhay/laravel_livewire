@@ -2,23 +2,22 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
-use Livewire\Attributes\Url;
 use Livewire\Attributes\Session;
-use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
+use Livewire\Component;
 
-class TodoSearchForm extends Component
+class TaskSearchForm extends Component
 {
     #[Url]
     #[Session]
     public string $search = '';
 
-    public function updatedSearch()
+    public function updatedSearch(): void
     {
         $this->dispatch('search-updated', search: $this->search);
     }
 
-    public function resetFilters()
+    public function resetFilters(): void
     {
         $this->search = '';
         $this->dispatch('search-updated', search: '');
@@ -26,6 +25,6 @@ class TodoSearchForm extends Component
 
     public function render()
     {
-        return view('livewire.todo-search-form');
+        return view('livewire.task-search-form');
     }
 }
