@@ -1,0 +1,10 @@
+INSERT INTO tasks (id, title, description, status, created_at, updated_at) VALUES (2,'Apprendre react17',NULL,'todo','2026-03-26 11:40:08','2026-03-27 08:53:12');
+INSERT INTO tasks (id, title, description, status, created_at, updated_at) VALUES (3,'Apprendre python',NULL,'todo','2026-03-26 11:49:11','2026-03-26 11:49:11');
+INSERT INTO tasks (id, title, description, status, created_at, updated_at) VALUES (4,'Test',NULL,'done','2026-03-26 11:55:54','2026-03-27 08:53:31');
+INSERT INTO tasks (id, title, description, status, created_at, updated_at) VALUES (5,'Data analyst',NULL,'todo','2026-03-26 13:03:03','2026-03-26 13:03:03');
+INSERT INTO tasks (id, title, description, status, created_at, updated_at) VALUES (6,'vue js',NULL,'done','2026-03-26 13:06:50','2026-03-27 09:07:34');
+INSERT INTO tasks (id, title, description, status, created_at, updated_at) VALUES (7,'Drupal10',NULL,'todo','2026-03-26 13:12:27','2026-03-26 15:17:13');
+INSERT INTO tasks (id, title, description, status, created_at, updated_at) VALUES (8,'Odoo',NULL,'todo','2026-03-26 13:26:18','2026-03-26 13:26:18');
+INSERT INTO tasks (id, title, description, status, created_at, updated_at) VALUES (9,'PHP8.8',NULL,'todo','2026-03-26 13:28:44','2026-03-27 09:04:03');
+INSERT INTO tasks (id, title, description, status, created_at, updated_at) VALUES (10,'JS',NULL,'done','2026-03-26 16:44:32','2026-03-26 16:58:07');
+INSERT INTO tasks (id, title, description, status, created_at, updated_at) VALUES (11,'test30',NULL,'todo','2026-03-27 09:06:19','2026-03-30 08:16:07');
